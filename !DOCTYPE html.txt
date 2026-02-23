@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Highscore Zahlenratespiel</title>
+<style>
+    body {
+        font-family: 'Verdana', sans-serif;
+        background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+        color: #fff;
+        text-align: center;
+        padding: 50px;
+    }
+    h1 {
+        font-size: 3em;
+        margin-bottom: 10px;
+    }
+    input, button {
+        padding: 10px;
+        font-size: 1.2em;
+        border-radius: 5px;
+        border: none;
+    }
+    input {
+        width: 100px;
+        text-align: center;
+    }
+    button {
+        background-color: #ff6b6b;
+        color: #fff;
+        cursor: pointer;
+        margin-left: 10px;
+    }
+    button:hover {
+        background-color: #ff4757;
+    }
+    #message {
+        margin-top: 20px;
+        font-size: 1.5em;
+        transition: color 0.3s;
+    }
+    #attempts, #highscore {
+        margin-top: 10px;
+        font-size: 1.2em;
+    }
+</style>
+</head>
+<body>
+
+<h1>Highscore Zahlenratespiel</h1>
+<p>Rate die Zahl zwischen 1 und 200. Du hast nur 10 Versuche!</p>
+
+<input type="number" id="guess" min="1" max="200" placeholder="Zahl">
+<button onclick="checkGuess()">Raten</button>
+
+<div id="message"></div>
+<div id="attempts"></div>
+<div id="highscore">Highscore: 0 Versuche</div>
+
+<script>
+let secretNumber = Math.floor(Math.random() * 200) + 1;
+let attempts = 0;
+let maxAttempts = 10;
+let highscore = 0;
+
+function checkGuess() {
+    let guess = Number(document.getElementById('guess').value);
+    attempts++;
+    let message = "";
+
+    if (!guess || guess < 1 || guess > 200) {
+        message = "⚠️ Bitte gib eine Zahl zwischen 1 und 200 ein.";
+        document.getElementById('message').style.color = "#fff";
+    } else if (guess === secretNumber) {
+        message = `🎉 Richtig! Die Zahl war ${secretNumber}. Du hast ${attempts} Versuche gebraucht.`;
+        if (highscore === 0 || attempts < highscore) {
+            highscore = attempts;
+            document.getElementById('highscore').innerText = `Highscore: ${highscore} Versuche`;
+        }
+        resetGame();
+    } else {
+        if (Math.abs(secretNumber - guess) <= 10) {
+            document.getElementById('message').style.color = "#00ff00"; // nah dran
+        } else {
+            document.getElementById('message').style.color = "#ff4d4d"; // weit weg
+        }
+        if (guess < secretNumber) {
+            message = "⬆️ Zu niedrig!";
+        } else {
+            message = "⬇️ Zu hoch!";
+        }
+        if (attempts >= maxAttempts) {
+            message += ` Spiel vorbei! Die Zahl war ${secretNumber}.`;
+            resetGame();
+        }
+    }
+
+    document.getElementById('message').innerText = message;
+    document.getElementById('attempts').innerText = `Versuche: ${attempts}/${maxAttempts}`;
+    document.getElementById('guess').value = "";
+    document.getElementById('guess').focus();
+}
+
+function resetGame() {
+    secretNumber = Math.floor(Math.random() * 200) + 1;
+    attempts = 0;
+}
+</script>
+
+</body>
+</html>
